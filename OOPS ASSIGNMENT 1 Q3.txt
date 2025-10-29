@@ -1,0 +1,159 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+class BookNode {
+public:
+    int BookID;
+    string Title;
+    string Author;
+    BookNode* next;
+    BookNode* prev;
+
+    BookNode(int id, string title, string author)
+        : BookID(id), Title(title), Author(author), next(nullptr), prev(nullptr) {}
+};
+
+class DoublyLinkedList {
+private:
+    BookNode* head;
+    BookNode* tail;
+
+public:
+    DoublyLinkedList() : head(nullptr), tail(nullptr) {}
+
+    // 🔹 Add to Beginning
+    void AddToBeginning(int id, string title, string author) {
+        BookNode* newNode = new BookNode(id, title, author);
+        if (!head) {
+            head = tail = newNode;
+        } else {
+            newNode->next = head;
+            head->prev = newNode;
+            head = newNode;
+        }
+    }
+
+    // 🔹 Add to End
+    void AddToEnd(int id, string title, string author) {
+        BookNode* newNode = new BookNode(id, title, author);
+        if (!tail) {
+            head = tail = newNode;
+        } else {
+            tail->next = newNode;
+            newNode->prev = tail;
+            tail = newNode;
+        }
+    }
+
+    // 🔹 Add at Specific Position (1-indexed)
+    void AddAtPosition(int pos, int id, string title, string author) {
+        if (pos <= 1) {
+            AddToBeginning(id, title, author);
+            return;
+        }
+
+        BookNode* temp = head;
+        for (int i = 1; temp && i < pos - 1; i++) {
+            temp = temp->next;
+        }
+
+        if (!temp || !temp->next) { // add at end if pos > size
+            AddToEnd(id, title, author);
+            return;
+        }
+
+        BookNode* newNode = new BookNode(id, title, author);
+        newNode->next = temp->next;
+        newNode->prev = temp;
+        temp->next->prev = newNode;
+        temp->next = newNode;
+    }
+
+    // 🔹 Delete by BookID
+    void DeleteBook(int id) {
+        BookNode* temp = head;
+
+        while (temp && temp->BookID != id) {
+            temp = temp->next;
+        }
+
+        if (!temp) {
+            cout << "Book with ID " << id << " not found.\n";
+            return;
+        }
+
+        if (temp == head) head = head->next;
+        if (temp == tail) tail = tail->prev;
+        if (temp->prev) temp->prev->next = temp->next;
+        if (temp->next) temp->next->prev = temp->prev;
+
+        delete temp;
+        cout << "Book with ID " << id << " deleted successfully.\n";
+    }
+
+    // 🔹 Display Forward
+    void DisplayForward() {
+        cout << "\nLibrary (Forward):\n";
+        for (BookNode* temp = head; temp; temp = temp->next) {
+            cout << "ID: " << temp->BookID
+                 << " | Title: " << temp->Title
+                 << " | Author: " << temp->Author << endl;
+        }
+    }
+
+    // 🔹 Display Reverse
+    void DisplayReverse() {
+        cout << "\nLibrary (Reverse):\n";
+        for (BookNode* temp = tail; temp; temp = temp->prev) {
+            cout << "ID: " << temp->BookID
+                 << " | Title: " << temp->Title
+                 << " | Author: " << temp->Author << endl;
+        }
+    }
+
+    // ⚡ BONUS: Custom Iterator (Forward & Backward Traversal)
+    class Iterator {
+    private:
+        BookNode* node;
+    public:
+        Iterator(BookNode* ptr) : node(ptr) {}
+        Iterator& operator++() { node = node->next; return *this; }    // Forward
+        Iterator& operator--() { node = node->prev; return *this; }    // Backward
+        bool operator!=(const Iterator& other) const { return node != other.node; }
+        BookNode& operator*() const { return *node; }
+    };
+
+    Iterator begin() { return Iterator(head); }
+    Iterator end() { return Iterator(nullptr); }
+
+    Iterator rbegin() { return Iterator(tail); }
+    Iterator rend() { return Iterator(nullptr); }
+};
+
+int main() {
+    DoublyLinkedList library;
+
+    library.AddToEnd(101, "1984", "George Orwell");
+    library.AddToEnd(102, "To Kill a Mockingbird", "Harper Lee");
+    library.AddToBeginning(100, "Pride and Prejudice", "Jane Austen");
+    library.AddAtPosition(2, 105, "The Alchemist", "Paulo Coelho");
+
+    library.DisplayForward();
+    library.DisplayReverse();
+
+    library.DeleteBook(102);
+    library.DisplayForward();
+
+    cout << "\nUsing Ranged-For Loop (Forward):\n";
+    for (auto& book : library) {
+        cout << book.BookID << " - " << book.Title << " by " << book.Author << endl;
+    }
+
+    cout << "\nUsing Reverse Iterator (Manual Loop):\n";
+    for (auto it = library.rbegin(); it != library.rend(); --it) {
+        cout << (*it).BookID << " - " << (*it).Title << " by " << (*it).Author << endl;
+    }
+
+    return 0;
+}

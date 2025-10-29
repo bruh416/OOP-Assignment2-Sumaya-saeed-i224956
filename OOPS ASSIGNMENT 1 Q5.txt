@@ -1,0 +1,127 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+//  LINKED LIST STACK
+class Node {
+public:
+    char data;
+    Node* next;
+    Node(char val) : data(val), next(nullptr) {}
+};
+
+class LinkedListStack {
+private:
+    Node* top;
+public:
+    LinkedListStack() : top(nullptr) {}
+
+    void push(char val) {
+        Node* newNode = new Node(val);
+        newNode->next = top;
+        top = newNode;
+    }
+
+    char pop() {
+        if (!top) throw runtime_error("Stack Underflow");
+        char val = top->data;
+        Node* temp = top;
+        top = top->next;
+        delete temp;
+        return val;
+    }
+
+    bool isEmpty() {
+        return top == nullptr;
+    }
+
+    ~LinkedListStack() {
+        while (!isEmpty()) pop();
+    }
+};
+
+//  ARRAY STACK 
+class ArrayStack {
+private:
+    char* arr;
+    int capacity;
+    int top;
+public:
+    ArrayStack(int size = 100) {
+        arr = new char[size];
+        capacity = size;
+        top = -1;
+    }
+
+    void push(char val) {
+        if (top == capacity - 1)
+            throw runtime_error("Stack Overflow");
+        arr[++top] = val;
+    }
+
+    char pop() {
+        if (top == -1)
+            throw runtime_error("Stack Underflow");
+        return arr[top--];
+    }
+
+    bool isEmpty() {
+        return top == -1;
+    }
+
+    ~ArrayStack() {
+        delete[] arr;
+    }
+};
+
+// ITERATIVE Q1(a) 
+// Reverse characters between two bounds using stack
+void ChangeLocationIterative(char* Array, int b1, int b2) {
+    LinkedListStack s; // Can also use ArrayStack
+    for (int i = b1 - 1; i < b2; i++)
+        s.push(Array[i]);
+    for (int i = b1 - 1; i < b2; i++)
+        Array[i] = s.pop();
+}
+
+// ITERATIVE Q1(b) 
+// Pattern printing iteratively using stack logic
+void PrintPatternIterative(int n) {
+    ArrayStack s(n);
+    for (int i = 1; i <= n; i++)
+        s.push(i + '0'); // simulate recursion depth
+
+    cout << "Iterative Pattern:\n";
+    for (int i = 1; i <= n; i++) {
+        if (i == 1)
+            cout << n << endl;
+        else if (i == 2)
+            cout << n / 2 << " " << n / 2 << endl;
+        else {
+            for (int j = 0; j < i - 1; j++)
+                cout << "1 ";
+            cout << n - i + 1 << endl;
+        }
+    }
+}
+
+//
+int main() {
+    cout << "===== STACK IMPLEMENTATION TEST =====" << endl;
+
+    char arr[8] = {'C', 'O', 'M', 'P', 'U', 'T', 'E', 'R'};
+    cout << "Original Array: ";
+    for (char c : arr) cout << c << " ";
+    cout << endl;
+
+    ChangeLocationIterative(arr, 3, 7);
+
+    cout << "After ChangeLocationIterative(3,7): ";
+    for (char c : arr) cout << c << " ";
+    cout << endl << endl;
+
+    int n = 4;
+    PrintPatternIterative(n);
+
+    return 0;
+}

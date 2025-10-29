@@ -1,0 +1,38 @@
+#include <iostream>
+using namespace std;
+
+// Prints a number multiple times
+void PrintRow(int num, int times) {
+    if (times == 0) return;
+    cout << num << " ";
+    PrintRow(num, times - 1);
+}
+
+// Recursive pattern printer
+void PrintPattern(int n, int line = 1) {
+    if (line > n) return; // base case
+
+    if (line == 1) {
+        cout << n << endl;
+    } 
+    else if (line == 2) {
+        PrintRow(n / 2, 2);
+        cout << endl;
+    } 
+    else {
+        // Recursive idea: start printing "1"s then add increasing numbers
+        PrintRow(1, line - 1);
+        cout << n - line + 1 << endl;
+    }
+
+    // Recursive call for next line
+    PrintPattern(n, line + 1);
+}
+
+int main() {
+    int n;
+    cout << "Enter any number = ";
+    cin >> n;
+    PrintPattern(n);
+    return 0;
+}

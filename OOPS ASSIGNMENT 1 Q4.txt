@@ -1,0 +1,179 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+// Structure to represent each customer
+class Customer {
+public:
+    int ID;
+    string Name;
+    int Tickets;
+    Customer* next;
+
+    Customer(int id, string name, int tickets) {
+        ID = id;
+        Name = name;
+        Tickets = tickets;
+        next = nullptr;
+    }
+};
+
+//  Regular Queue for ticket booking
+class Queue {
+private:
+    Customer* front;
+    Customer* rear;
+
+public:
+    Queue() {
+        front = rear = nullptr;
+    }
+
+    //  Enqueue (add to back)
+    void Enqueue(int id, string name, int tickets) {
+        Customer* newCustomer = new Customer(id, name, tickets);
+
+        if (!rear) { // Empty queue
+            front = rear = newCustomer;
+            return;
+        }
+
+        rear->next = newCustomer;
+        rear = newCustomer;
+    }
+
+    //  Dequeue (serve first customer)
+    void Dequeue() {
+        if (!front) {
+            cout << "Queue is empty. No customers to serve.\n";
+            return;
+        }
+
+        Customer* temp = front;
+        cout << "Serving Customer: " << temp->Name << " (ID: " << temp->ID << ")\n";
+
+        front = front->next;
+        if (!front)
+            rear = nullptr; // queue became empty
+
+        delete temp;
+    }
+
+    //  Display current queue
+    void Display() {
+        if (!front) {
+            cout << "Queue is empty.\n";
+            return;
+        }
+
+        cout << "\nCurrent Queue:\n";
+        Customer* temp = front;
+        while (temp) {
+            cout << "ID: " << temp->ID
+                 << " | Name: " << temp->Name
+                 << " | Tickets: " << temp->Tickets << endl;
+            temp = temp->next;
+        }
+    }
+
+    //  Destructor to free memory
+    ~Queue() {
+        while (front) {
+            Customer* temp = front;
+            front = front->next;
+            delete temp;
+        }
+        rear = nullptr;
+    }
+};
+
+// BONUS: Priority Queue — more tickets = higher priority
+class PriorityQueue {
+private:
+    Customer* front;
+
+public:
+    PriorityQueue() : front(nullptr) {}
+
+    // Add customers sorted by tickets (descending)
+    void Enqueue(int id, string name, int tickets) {
+        Customer* newCustomer = new Customer(id, name, tickets);
+
+        if (!front || tickets > front->Tickets) { 
+            newCustomer->next = front;
+            front = newCustomer;
+        } else {
+            Customer* temp = front;
+            while (temp->next && temp->next->Tickets >= tickets)
+                temp = temp->next;
+
+            newCustomer->next = temp->next;
+            temp->next = newCustomer;
+        }
+    }
+
+    void Dequeue() {
+        if (!front) {
+            cout << "Priority Queue is empty.\n";
+            return;
+        }
+
+        Customer* temp = front;
+        cout << "Serving (Priority) Customer: " << temp->Name 
+             << " | Tickets: " << temp->Tickets << endl;
+
+        front = front->next;
+        delete temp;
+    }
+
+    void Display() {
+        if (!front) {
+            cout << "Priority Queue is empty.\n";
+            return;
+        }
+
+        cout << "\nPriority Queue (Higher ticket requests first):\n";
+        Customer* temp = front;
+        while (temp) {
+            cout << "ID: " << temp->ID 
+                 << " | Name: " << temp->Name
+                 << " | Tickets: " << temp->Tickets << endl;
+            temp = temp->next;
+        }
+    }
+
+    ~PriorityQueue() {
+        while (front) {
+            Customer* temp = front;
+            front = front->next;
+            delete temp;
+        }
+    }
+};
+
+int main() {
+    cout << " Movie Ticket Booking System\n";
+
+    Queue normalQueue;
+    normalQueue.Enqueue(1, "Ali", 2);
+    normalQueue.Enqueue(2, "Sara", 4);
+    normalQueue.Enqueue(3, "Ahmed", 1);
+
+    normalQueue.Display();
+    normalQueue.Dequeue();
+    normalQueue.Display();
+
+    cout << "\n===========================\n";
+    cout << "BONUS: Priority Queue\n";
+
+    PriorityQueue priorityQueue;
+    priorityQueue.Enqueue(10, "Fatima", 3);
+    priorityQueue.Enqueue(11, "Bilal", 5);
+    priorityQueue.Enqueue(12, "Zara", 2);
+
+    priorityQueue.Display();
+    priorityQueue.Dequeue();
+    priorityQueue.Display();
+
+    return 0;
+}
